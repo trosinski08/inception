@@ -1,0 +1,46 @@
+##
+# dictates the number of worker processes, auto allows Nginx to decide the optimal amount of processes
+# based on CPU cores available, optim. perfomance
+##
+worker_processes auto;
+
+
+##
+#each worker process can handle up to 1024 clients simultanously
+events {
+ worker_connections 1024;
+}
+
+http {
+ sendfile on;
+ include mime.types;
+ default_type application/octet-stream;
+
+ server {
+
+  # SSL configuration
+  listen 443 ssl default_server;
+  listen [::]:443 ssl default_server;
+  ssl_protocols TLSv1.3;
+
+  ssl_certificate /etc/nginx/ssl/certs/cert.crt;
+  ssl_certificate_key /etc/nginx/ssl/private/private_key.key;
+ 
+  server_name _;
+
+  root /var/www/html;
+
+ # Add index.php to the list if you are using PHP
+  index index.php index.html index.htm index.nginx-debian.html;
+
+
+  # pass PHP scripts to FastCGI server
+  #
+  location ~[^/]\.php(/|$) {
+   try_files $uri $uri/ =404;
+   fastcgi_pass wp-php:9000;
+   include fastcgi-params;
+   fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+  }
+ }
+}
