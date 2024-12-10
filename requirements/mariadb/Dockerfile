@@ -1,10 +1,15 @@
 FROM debian:latest
 
-RUN apt update && apt -y upgrade && apt install -y mariadb-server
+RUN apt update && \
+    apt upgrade -y && \
+    apt install -y mariadb-server
 
 COPY 50-server.cnf /etc/mysql/mariadb.conf.d/.
+	
+COPY init.sql /etc/mysql/init.sql
+COPY mdb.sh .
+	
+RUN mkdir /run/mysqld && chmod +x ./mdb.sh
 
-RUN mkdir /run/mysqld
-
-CMD [ "mysqld" ]
-
+CMD [ "./mdb.sh" ]
+# CMD [ "mysqld" ]

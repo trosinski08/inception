@@ -4,16 +4,38 @@ services:
   nginx:
     build: requirements/nginx/.
     container_name: nginx
+    depends_on:
+      - mariadb
+      - wordpress
     ports:
       - "80:80"
-      # -"443:443"
     volumes:
       - ./web:/var/www/html
+    networks:
+      - inception
   wordpress:
     build: requirements/wordpress/.
     container_name: wp-php
     volumes:
       - ./web:/var/www/html
+    depends_on:
+      - mariadb
+    networks:
+      - inception
   mariadb:
-    build: requirements/mariadb/.
+    build: ./requirements/mariadb
     container_name: mariadb
+#     # ports:
+#     #   - "3306:3306"
+    volumes:
+      - mariadb:/var/lib/mysql
+#     env_file:
+#       - .env
+    networks:
+      - inception
+volumes:
+  mariadb:
+    driver: local
+
+networks:
+  inception:
