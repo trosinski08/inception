@@ -2,4 +2,4 @@
 
 .gitignore
 
-./web/*
+./srcs/web/
