@@ -8,8 +8,7 @@ COPY 50-server.cnf /etc/mysql/mariadb.conf.d/.
 	
 COPY init.sql /etc/mysql/init.sql
 COPY mdb.sh .
-	
+
 RUN mkdir /run/mysqld && chmod +x ./mdb.sh
 
 CMD [ "./mdb.sh" ]
-# CMD [ "mysqld" ]
