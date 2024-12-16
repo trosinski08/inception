@@ -1,16 +1,21 @@
-FROM debian:latest
+FROM alpine:3.19
 
-RUN apt update && \
-    apt upgrade -y && \
-    apt install -y php-fpm \
-	php-mysqli curl default-mysql-client
-	
-COPY ./conf/www.conf /etc/php/8.2/fpm/pool.d/.
+RUN apk update && \
+    apk upgrade && \
+    apk add --no-cache php81 php81-fpm php81-mysqli php81-curl php81-json php81-dom php81-exif php81-phar\
+	php81-fileinfo php81-mbstring php81-openssl php81-xml php81-zip curl mariadb-client && \
+	ln -s /usr/bin/php81 /usr/bin/php && \
+	addgroup -S www && \
+    adduser -S -G www www-data
 
-COPY ./tools/wp_init.sh .
-COPY ./tools/wait_mdb.sh .
+COPY ./conf/www.conf /etc/php81/php-fpm.d/www.conf
+COPY ./tools/wp_init.sh /usr/local/bin/wp_init.sh
+COPY ./tools/wait_mdb.sh /usr/local/bin/wait_mdb.sh
 
-RUN chmod +x wp_init.sh
-RUN chmod +x wait_mdb.sh
+# Ensure the ownership and permissions are correct
+RUN chown root:root /etc/php81/php-fpm.d/www.conf && \
+    chmod 644 /etc/php81/php-fpm.d/www.conf && \
+    chown root:root /usr/local/bin/wp_init.sh /usr/local/bin/wait_mdb.sh && \
+    chmod 755 /usr/local/bin/wp_init.sh /usr/local/bin/wait_mdb.sh
 
-CMD ["./wp_init.sh"]
+CMD ["/usr/local/bin/wp_init.sh"]
