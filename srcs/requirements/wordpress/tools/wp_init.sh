@@ -1,17 +1,20 @@
-#!/bin/bash
+#!/bin/sh
 
-while ! mysqladmin ping -h mariadb --silent; do
+
+while ! mysqladmin ping -h "${WORDPRESS_DB_HOST}" --silent; do
   echo "Waiting for MariaDB to be ready..."
-  echo "Trying to connect to MariaDB at mariadb with user ${WORDPRESS_DB_USER}"
   sleep 2
 done
 
 echo "MariaDB is ready. Proceeding with WordPress setup."
 
 cd /var/www/html
+rm -rf *
+chown -R www-data:www-data /var/www/html
+chmod -R 755 /var/www/html
+
 
 # Download wp-cli if not already present
-chmod +x wp-cli.phar
 echo "Proceeding with WordPress."
 if [ ! -f wp-cli.phar ]; then
   curl -O https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
@@ -24,16 +27,19 @@ if [ ! -f wp-config.php ]; then
   ./wp-cli.phar config create --dbname=${WORDPRESS_DB_NAME} --dbuser=${WORDPRESS_DB_USER} --dbpass=${WORDPRESS_DB_PASSWORD} --dbhost=${WORDPRESS_DB_HOST} --allow-root
 fi
 
+# Ustawienie zmiennej HTTP_HOST
+export HTTP_HOST=${WP_URL}
+
 # Reset WordPress installation if already installed
 if ./wp-cli.phar core is-installed --allow-root; then
   ./wp-cli.phar db reset --yes --allow-root
 fi
 
 # Install WordPress
-./wp-cli.phar core install --url=${WORDPRESS_URL} --title="${WORDPRESS_TITLE}" --admin_user=${WORDPRESS_ADMIN_USER} --admin_password=${WORDPRESS_ADMIN_PASSWORD} --admin_email=${WORDPRESS_ADMIN_EMAIL} --allow-root
-./wp-cli.phar user create ${WORDPRESS_USER} ${WORDPRESS_USER_EMAIL} --user_pass=${WORDPRESS_USER_PASSWORD} --role=author --allow-root
+./wp-cli.phar core install --url=${WP_URL} --title="${WP_TITLE}" --admin_user=${WP_ADMIN_NAME} --admin_password=${WP_ADMIN_PASS} --admin_email=${WP_ADMIN_EMAIL} --allow-root
+./wp-cli.phar user create ${WP_USER_NAME} ${WP_USER_EMAIL} --user_pass=${WP_USER_PASS} --role=author --allow-root
 
-echo "script ended with WordPress."
+echo "Script ended with WordPress."
 
 # Start PHP-FPM
-php-fpm8.2 -F
+php-fpm81 -F
