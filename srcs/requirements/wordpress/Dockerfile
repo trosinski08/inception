@@ -10,12 +10,11 @@ RUN apk update && \
 
 COPY ./conf/www.conf /etc/php81/php-fpm.d/www.conf
 COPY ./tools/wp_init.sh /usr/local/bin/wp_init.sh
-COPY ./tools/wait_mdb.sh /usr/local/bin/wait_mdb.sh
 
 # Ensure the ownership and permissions are correct
 RUN chown root:root /etc/php81/php-fpm.d/www.conf && \
     chmod 644 /etc/php81/php-fpm.d/www.conf && \
-    chown root:root /usr/local/bin/wp_init.sh /usr/local/bin/wait_mdb.sh && \
-    chmod 755 /usr/local/bin/wp_init.sh /usr/local/bin/wait_mdb.sh
+    chown root:root /usr/local/bin/wp_init.sh && \
+    chmod 755 /usr/local/bin/wp_init.sh
 
 CMD ["/usr/local/bin/wp_init.sh"]
