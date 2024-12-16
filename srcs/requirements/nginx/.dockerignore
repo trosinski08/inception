@@ -1,0 +1,15 @@
+# Ignore all log files
+*.log
+
+# Ignore temporary files
+tmp/
+*.tmp
+
+# Ignore Dockerfile and .dockerignore itself
+Dockerfile
+.dockerignore
+
+# Ignore any file or directory starting with a dot (hidden files)
+.*
+
+web/
