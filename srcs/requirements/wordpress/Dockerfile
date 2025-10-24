@@ -3,7 +3,7 @@ FROM alpine:3.19
 RUN apk update && \
     apk upgrade && \
     apk add --no-cache php81 php81-fpm php81-mysqli php81-curl php81-json php81-dom php81-exif php81-phar\
-	php81-fileinfo php81-mbstring php81-openssl php81-xml php81-zip curl mariadb-client && \
+	php81-fileinfo php81-mbstring php81-openssl php81-xml php81-zip php81-pecl-redis curl mariadb-client && \
 	ln -s /usr/bin/php81 /usr/bin/php && \
 	addgroup -S www && \
     adduser -S -G www www-data

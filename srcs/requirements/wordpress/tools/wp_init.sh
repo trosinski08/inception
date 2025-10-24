@@ -39,6 +39,11 @@ fi
 ./wp-cli.phar core install --url=${WP_URL} --title="${WP_TITLE}" --admin_user=${WP_ADMIN_NAME} --admin_password=${WP_ADMIN_PASS} --admin_email=${WP_ADMIN_EMAIL} --allow-root
 ./wp-cli.phar user create ${WP_USER_NAME} ${WP_USER_EMAIL} --user_pass=${WP_USER_PASS} --role=author --allow-root
 
+# Enable Redis object cache
+./wp-cli.phar plugin install redis-cache --activate --allow-root
+./wp-cli.phar config set WP_REDIS_HOST redis --type=constant --allow-root
+./wp-cli.phar redis enable --allow-root
+
 echo "Script ended with WordPress."
 
 # Start PHP-FPM
