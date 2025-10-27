@@ -1,13 +1,10 @@
-FROM alpine:3.19
+# filepath: srcs/requirements/nginx/Dockerfile
+FROM debian:11
 
-RUN apk update && apk upgrade && apk add nginx openssl
+RUN apt -y update && apt install -y nginx openssl
 
-RUN mkdir -p /etc/nginx/ssl
+COPY ./tools/script.sh /
+RUN chmod +x /script.sh
+COPY ./conf/default.conf /etc/nginx/sites-available/default
 
-RUN openssl req -x509 -nodes -days 365 -newkey rsa:2048 -keyout /etc/nginx/ssl/inception.key -out /etc/nginx/ssl/inception.crt -subj "/C=DE/ST=BW/L=HN/O=42HN/CN=trosinsk.42.fr"
-
-COPY ./tools/default /etc/nginx/conf.d/default.conf
-COPY ./conf/nginx.conf /etc/nginx/nginx.conf
-COPY ./conf/fastcgi-php.conf /etc/nginx/snippets/fastcgi-php.conf
-
-CMD ["nginx", "-g", "daemon off;"]
+CMD [ "/script.sh" ]

@@ -1,20 +1,18 @@
-FROM alpine:3.19
+FROM debian:11
 
-RUN apk update && \
-    apk upgrade && \
-    apk add --no-cache php81 php81-fpm php81-mysqli php81-curl php81-json php81-dom php81-exif php81-phar\
-	php81-fileinfo php81-mbstring php81-openssl php81-xml php81-zip php81-pecl-redis curl mariadb-client && \
-	ln -s /usr/bin/php81 /usr/bin/php && \
-	addgroup -S www && \
-    adduser -S -G www www-data
+RUN apt-get update -y && apt-get install -y php-fpm php-mysql curl wget php-cli mariadb-client
 
-COPY ./conf/www.conf /etc/php81/php-fpm.d/www.conf
-COPY ./tools/wp_init.sh /usr/local/bin/wp_init.sh
+# Utwórz katalog dla plików PID PHP-FPM i ustaw uprawnienia
+RUN mkdir -p /run/php/ && chown -R www-data:www-data /run/php/
 
-# Ensure the ownership and permissions are correct
-RUN chown root:root /etc/php81/php-fpm.d/www.conf && \
-    chmod 644 /etc/php81/php-fpm.d/www.conf && \
-    chown root:root /usr/local/bin/wp_init.sh && \
-    chmod 755 /usr/local/bin/wp_init.sh
+# Kopiujemy plik konfiguracyjny PHP-FPM
+COPY ./conf/www.conf /etc/php/7.4/fpm/pool.d/www.conf
 
-CMD ["/usr/local/bin/wp_init.sh"]
+# Kopiujemy skrypt startowy
+COPY ./tools/script.sh /usr/local/bin/script.sh
+
+# Expose the default PHP-FPM port
+EXPOSE 9000
+
+# Uruchamiamy skrypt startowy
+CMD ["/usr/local/bin/script.sh"]
