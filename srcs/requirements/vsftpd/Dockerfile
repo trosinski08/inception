@@ -1,10 +1,10 @@
-FROM alpine:3.19
+# filepath: srcs/requirements/vsftpd/Dockerfile
+FROM debian:11
 
-RUN apk add --no-cache vsftpd
+RUN apt update -y && apt install -y vsftpd
 
+COPY ./tools/script.sh /
+RUN chmod +x /script.sh
 COPY ./conf/vsftpd.conf /etc/vsftpd/vsftpd.conf
-COPY ./tools/entrypoint.sh /usr/local/bin/entrypoint.sh
-RUN chmod +x /usr/local/bin/entrypoint.sh
 
-EXPOSE 21 21000-21010
-CMD ["/usr/local/bin/entrypoint.sh"]
+CMD ["/script.sh"]

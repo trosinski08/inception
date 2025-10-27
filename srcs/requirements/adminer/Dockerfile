@@ -1,9 +1,8 @@
-FROM alpine:3.19
+FROM debian:11
 
-RUN apk add --no-cache php81 php81-session php81-mysqli php81-pdo php81-pdo_mysql curl
-RUN mkdir -p /var/www/html && \
-    curl -L -o /var/www/html/index.php https://www.adminer.org/latest.php
+RUN apt -y update && apt install -y wget php php-mysql
 
-EXPOSE 8080
+COPY ./tools/script.sh /
+RUN chmod +x /script.sh
 
-CMD ["php81", "-S", "0.0.0.0:8080", "-t", "/var/www/html"]
+CMD ["/script.sh"]
