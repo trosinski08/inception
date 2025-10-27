@@ -1,6 +1,7 @@
 # Variables
 DOCKER_COMPOSE = docker compose
 DOCKER_COMPOSE_FILE = ./srcs/docker-compose.yml
+include .env
 
 # Default target
 .PHONY: all
@@ -9,11 +10,21 @@ all: build up
 # Build the Docker containers
 .PHONY: build
 build:
-	$(DOCKER_COMPOSE) -f $(DOCKER_COMPOSE_FILE) build
+	@if [ ! -d "${DATA_DIR}/mariadb" ]; then mkdir -p "${DATA_DIR}/mariadb"; fi
+	@if [ ! -d "${DATA_DIR}/wordpress" ]; then mkdir -p "${DATA_DIR}/wordpress"; fi
+	# Set correct ownership for bind mounts
+	sudo chown -R 108:114 "${DATA_DIR}/mariadb" # mysql:mysql UID/GID on Debian 11
+	sudo chown -R 33:33 "${DATA_DIR}/wordpress" # www-data:www-data UID/GID on Debian 11
+	docker-compose -f ./srcs/docker-compose.yml build
 
 # Start the Docker containers
 .PHONY: up
-up:
+up: build
+	@if [ ! -d "${DATA_DIR}/mariadb" ]; then mkdir -p "${DATA_DIR}/mariadb"; fi
+	@if [ ! -d "${DATA_DIR}/wordpress" ]; then mkdir -p "${DATA_DIR}/wordpress"; fi
+	# Set correct ownership for bind mounts
+	sudo chown -R 108:114 "${DATA_DIR}/mariadb" # mysql:mysql UID/GID on Debian 11
+	sudo chown -R 33:33 "${DATA_DIR}/wordpress" # www-data:www-data UID/GID on Debian 11
 	$(DOCKER_COMPOSE) -f $(DOCKER_COMPOSE_FILE) up -d
 
 # Stop the Docker containers
